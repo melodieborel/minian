@@ -832,9 +832,9 @@ class TaskAnnotation(SchedulerPlugin):
         super().__init__()
         self.annt_dict = ANNOTATIONS
 
-    def update_graph(self, scheduler, client, tasks, **kwargs):
+    def update_graph(self, scheduler, client, keys, tasks, **kwargs):
         parent = cast(SchedulerState, scheduler)
-        for tk in tasks.keys():
+        for tk in keys:
             for pattern, annt in self.annt_dict.items():
                 if re.search(pattern, tk):
                     ts = parent._tasks.get(tk)
@@ -856,6 +856,7 @@ def custom_arr_optimize(
     rename_dict: Optional[dict] = None,
     rewrite_dict: Optional[dict] = None,
     keep_patterns=[],
+    **kwargs
 ) -> dict:
     """
     Customized implementation of array optimization function.

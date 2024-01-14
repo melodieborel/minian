@@ -80,7 +80,7 @@ def get_noise_fft(
         input_core_dims=[["frame"]],
         output_core_dims=[[]],
         dask="parallelized",
-        vectorize=True,
+        #vectorize=True,
         kwargs=dict(
             noise_range=noise_range, noise_method=noise_method, threads=threads
         ),
@@ -122,7 +122,9 @@ def noise_fft(
     """
     _T = len(px)
     nr = np.around(np.array(noise_range) * _T).astype(int)
-    px = 1 / _T * np.abs(numpy_fft.rfft(px, threads=threads)[nr[0] : nr[1]]) ** 2
+    temp = px.astype(np.float128)
+    temp = 1 / _T * np.abs(numpy_fft.rfft(temp, threads=threads)[nr[0] : nr[1]]) ** 2
+    px = temp.astype(np.float64)
     if noise_method == "mean":
         return np.sqrt(px.mean())
     elif noise_method == "median":
@@ -1512,10 +1514,10 @@ def label_connected(adj: np.ndarray, only_connected=False) -> np.ndarray:
     try:
         np.fill_diagonal(adj, 0)
         adj = np.triu(adj)
-        g = nx.convert_matrix.from_numpy_matrix(adj)
+        g = nx.from_numpy_array(adj)
     except:
-        g = nx.convert_matrix.from_scipy_sparse_matrix(adj)
-    labels = np.zeros(adj.shape[0], dtype=np.int)
+        g = nx.from_scipy_sparse_array(adj)
+    labels = np.zeros(adj.shape[0], dtype=np.int64)
     for icomp, comp in enumerate(nx.connected_components(g)):
         comp = list(comp)
         if only_connected and len(comp) == 1:
