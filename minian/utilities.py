@@ -723,8 +723,10 @@ def get_optimal_chk(
         dg_dict = {d: "auto" for d in dg}
         dr_dict = {d: -1 for d in d_rest}
         dg_dict.update(dr_dict)
+        print(dg_dict)
         with da.config.set({"array.chunk-size": "{}MiB".format(csize)}):
             arr_chk = arr.chunk(dg_dict)
+            print(arr_chk)
         chk = get_chunksize(arr_chk)
         chk_compute.update({d: chk[d] for d in dg})
     with da.config.set({"array.chunk-size": "{}MiB".format(csize)}):
